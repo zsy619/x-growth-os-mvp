@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: x-growth-os-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: xgrowth
+      POSTGRES_USER: xgrowth
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_now}
+      TZ: Europe/Dublin
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - xgrowth_pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xgrowth -d xgrowth"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  xgrowth_pgdata:
